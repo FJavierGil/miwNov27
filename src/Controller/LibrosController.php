@@ -40,6 +40,9 @@ class LibrosController extends AbstractController
         ]
     ];
 
+    public function __construct(private EntityManagerInterface $entityManager)
+    {    }
+
     #[Route(
         path: '/',
         name: 'cget',
@@ -47,7 +50,10 @@ class LibrosController extends AbstractController
     )]
     public function cget(): Response
     {
-        return new Response(json_encode(self::MIS_LIBROS));
+        $libros = $this->entityManager->getRepository(Libro::class)->findAll();
+        // dump($libros);
+
+        return new Response(json_encode($libros));
     }
 
     #[Route(
@@ -82,7 +88,7 @@ class LibrosController extends AbstractController
         name: 'loadFixtures',
         methods: [ 'POST' ]
     )]
-    public function loadFixtures(EntityManagerInterface $entityManager): Response
+    public function loadFixtures(): Response
     {
         foreach (self::MIS_LIBROS as $libro) {
             $newLibro = new Libro(
@@ -92,9 +98,9 @@ class LibrosController extends AbstractController
                 fecha_publicacion: $libro['fecha_publicacion'],
                 isbn: $libro['isbn']
             );
-            $entityManager->persist($newLibro);
+            $this->entityManager->persist($newLibro);
         }
-        $entityManager->flush();
+        $this->entityManager->flush();
         return new Response(json_encode(['message' => 'Fixtures cargados correctamente']));
     }
 }
