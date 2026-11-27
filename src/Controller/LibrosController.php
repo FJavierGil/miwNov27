@@ -46,4 +46,31 @@ class LibrosController {
         return new Response(json_encode(self::MIS_LIBROS));
     }
 
+    #[Route(
+        path: '/{isbn}',
+        name: 'get',
+        methods: ['GET'],
+    )]
+    public function get(string $isbn): Response
+    {
+        foreach (self::MIS_LIBROS as $libro) {
+            if ($libro['isbn'] === $isbn) {
+
+                // dd($libro);
+
+                return new Response(
+                    content: json_encode($libro),
+                    headers: ['Content-Type' => 'application/json']
+                );
+            }
+        }
+
+
+        return new Response(
+            json_encode(['message' => 'Libro no encontrado']),
+            404,
+            [ 'Content-Type' => 'application/json']
+        );
+    }
+
 }
