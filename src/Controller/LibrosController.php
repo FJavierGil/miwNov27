@@ -2,6 +2,9 @@
 
 namespace App\Controller;
 
+use App\Entity\Libro;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -9,7 +12,8 @@ use Symfony\Component\Routing\Attribute\Route;
     path: '/libros',
     name: 'app_libros_'
 )]
-class LibrosController {
+class LibrosController extends AbstractController
+{
 
     const array MIS_LIBROS = [
 
@@ -49,7 +53,7 @@ class LibrosController {
     #[Route(
         path: '/{isbn}',
         name: 'get',
-        methods: ['GET'],
+        methods: ['GET']
     )]
     public function get(string $isbn): Response
     {
@@ -69,8 +73,28 @@ class LibrosController {
         return new Response(
             json_encode(['message' => 'Libro no encontrado']),
             404,
-            [ 'Content-Type' => 'application/json']
+            ['Content-Type' => 'application/json']
         );
     }
 
+    #[Route(
+        path: '/loadFixtures',
+        name: 'loadFixtures',
+        methods: [ 'POST' ]
+    )]
+    public function loadFixtures(EntityManagerInterface $entityManager): Response
+    {
+        foreach (self::MIS_LIBROS as $libro) {
+            $newLibro = new Libro(
+                titulo: $libro['titulo'],
+                autor: $libro['autor'],
+                editorial: $libro['editorial'],
+                fecha_publicacion: $libro['fecha_publicacion'],
+                isbn: $libro['isbn']
+            );
+            $entityManager->persist($newLibro);
+        }
+        $entityManager->flush();
+        return new Response(json_encode(['message' => 'Fixtures cargados correctamente']));
+    }
 }
