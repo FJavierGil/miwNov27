@@ -57,6 +57,29 @@ class LibrosController extends AbstractController
     }
 
     #[Route(
+        path: '/{id}',
+        name: 'getById',
+        requirements: ['id' => '\d+'],
+        methods: ['GET']
+    )]
+    public function getById(int $id): Response
+    {
+        $libro = $this->entityManager->getRepository(Libro::class)->find($id);
+
+        return (null === $libro)
+            ? new Response(
+                json_encode(['message' => 'Libro no encontrado']),
+                404,
+                ['Content-Type' => 'application/json']
+            )
+            : new Response(
+                content: json_encode($libro),
+                headers: ['Content-Type' => 'application/json']
+            );
+    }
+
+
+        #[Route(
         path: '/{isbn}',
         name: 'get',
         methods: ['GET']
